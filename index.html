@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>streak.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#000;color:#E2E8F0;font-family:'Courier New',monospace;min-height:100vh;padding:20px;}
+#app{max-width:520px;margin:0 auto;}
+#hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+#logo{font-size:24px;font-weight:900;letter-spacing:-1px;}
+#logo span{color:#F59E0B;}
+.sub{font-size:9px;color:#555;letter-spacing:.1em;margin-top:2px;}
+#streak-box{text-align:right;display:none;}
+#streak-lbl{font-size:9px;color:#555;letter-spacing:.1em;}
+#streak-num{font-size:28px;font-weight:900;line-height:1;}
+#goals-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center;}
+.gpill{cursor:pointer;border:0.5px solid #2a2a2a;padding:6px 14px;border-radius:100px;font-size:12px;background:#111;color:#777;font-family:'Courier New',monospace;display:flex;align-items:center;gap:6px;transition:all .15s;-webkit-tap-highlight-color:transparent;}
+.gdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.gdel{background:none;border:none;color:#555;cursor:pointer;font-size:16px;padding:0 4px;line-height:1;}
+.ggrp{display:flex;align-items:center;}
+#add-pill{cursor:pointer;border:0.5px dashed #2a2a2a;padding:6px 14px;border-radius:100px;font-size:12px;background:none;color:#555;font-family:'Courier New',monospace;-webkit-tap-highlight-color:transparent;}
+#add-form{display:none;background:#111;border:0.5px solid #222;border-radius:12px;padding:14px;flex-direction:column;gap:12px;margin-bottom:14px;}
+#add-form.open{display:flex;}
+#color-row{display:flex;gap:10px;}
+.cdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
+.cdot.sel{border-color:#fff;}
+#form-row{display:flex;gap:8px;align-items:center;}
+#goal-input{flex:1;background:#000;border:0.5px solid #333;color:#E2E8F0;font-family:'Courier New',monospace;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;}
+#goal-input::placeholder{color:#444;}
+#btn-add{padding:10px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Courier New',monospace;font-size:13px;font-weight:700;background:#F59E0B;color:#000;flex-shrink:0;}
+#btn-cancel{background:none;border:none;color:#555;cursor:pointer;font-size:22px;padding:0 6px;}
+#cal{background:#0d0d0d;border:0.5px solid #1e1e1e;border-radius:14px;padding:16px;display:none;}
+#cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+#month-name{font-size:17px;font-weight:700;text-align:center;}
+#year-lbl{font-size:10px;color:#555;text-align:center;}
+.nav{background:#111;border:0.5px solid #2a2a2a;color:#E2E8F0;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;}
+#stats{display:flex;gap:10px;margin-bottom:12px;padding:10px 12px;background:#000;border-radius:10px;border:0.5px solid #1e1e1e;}
+.stat{flex:1;}
+.slbl{font-size:9px;color:#555;letter-spacing:.08em;}
+.sval{font-size:18px;font-weight:700;}
+.sunit{font-size:10px;color:#555;margin-left:2px;font-weight:400;}
+.sdiv{width:0.5px;background:#222;}
+#dlbls,#dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+#dlbls{margin-bottom:4px;}
+.dlbl{text-align:center;font-size:9px;color:#444;padding:2px 0;}
+.dc{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:0.5px solid #1e1e1e;background:#0a0a0a;color:#555;position:relative;user-select:none;font-family:'Courier New',monospace;-webkit-tap-highlight-color:transparent;}
+.dc.fut{color:#222;border-color:transparent;cursor:default;background:transparent;}
+.dc.chk{font-size:14px;font-weight:700;}
+.tdot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.pulse{animation:pulse 2s infinite;}
+#prog-wrap{margin-top:12px;}
+#prog-meta{display:flex;justify-content:space-between;font-size:9px;color:#444;margin-bottom:5px;letter-spacing:.06em;}
+#prog-bar{height:3px;background:#1e1e1e;border-radius:2px;overflow:hidden;}
+#prog-fill{height:100%;border-radius:2px;transition:width .3s;}
+#empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 0;gap:10px;color:#444;font-size:14px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hdr">
+    <div>
+      <div id="logo">streak<span id="logo-dot">.</span></div>
+      <div class="sub">DAILY GOAL TRACKER</div>
+    </div>
+    <div id="streak-box">
+      <div id="streak-lbl">CURRENT STREAK</div>
+      <div id="streak-num">0</div>
+    </div>
+  </div>
+
+  <div id="goals-row">
+    <button id="add-pill">+ new goal</button>
+  </div>
+
+  <div id="add-form">
+    <div id="color-row"></div>
+    <div id="form-row">
+      <input id="goal-input" type="text" placeholder="e.g. Trade journal, Morning run..."/>
+      <button id="btn-add">add</button>
+      <button id="btn-cancel">×</button>
+    </div>
+  </div>
+
+  <div id="cal">
+    <div id="cal-hdr">
+      <button class="nav" id="prev">‹</button>
+      <div><div id="month-name"></div><div id="year-lbl"></div></div>
+      <button class="nav" id="next">›</button>
+    </div>
+    <div id="stats">
+      <div class="stat"><div class="slbl">THIS MONTH</div><div class="sval" id="s-mo">0<span class="sunit">days</span></div></div>
+      <div class="sdiv"></div>
+      <div class="stat"><div class="slbl">STREAK</div><div class="sval" id="s-st">0<span class="sunit">days</span></div></div>
+      <div class="sdiv"></div>
+      <div class="stat"><div class="slbl">DONE</div><div class="sval" id="s-pc">0<span class="sunit">%</span></div></div>
+    </div>
+    <div id="dlbls"></div>
+    <div id="dgrid"></div>
+    <div id="prog-wrap">
+      <div id="prog-meta"><span>MONTHLY PROGRESS</span><span id="prog-txt"></span></div>
+      <div id="prog-bar"><div id="prog-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="empty"><div style="font-size:32px">🎯</div><div>Add a goal to start tracking</div></div>
+</div>
+
+<script>
+const COLORS=[{a:"#F59E0B",bg:"rgba(245,158,11,.12)",bd:"rgba(245,158,11,.3)"},{a:"#06B6D4",bg:"rgba(6,182,212,.12)",bd:"rgba(6,182,212,.3)"},{a:"#F43F5E",bg:"rgba(244,63,94,.12)",bd:"rgba(244,63,94,.3)"},{a:"#8B5CF6",bg:"rgba(139,92,246,.12)",bd:"rgba(139,92,246,.3)"},{a:"#10B981",bg:"rgba(16,185,129,.12)",bd:"rgba(16,185,129,.3)"}];
+const MOS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS=["Su","Mo","Tu","We","Th","Fr","Sa"];
+const today=new Date();
+let state={goals:[],activeGoal:null};
+let vM=today.getMonth(),vY=today.getFullYear(),selC=0;
+function load(){try{const s=localStorage.getItem("streak-app");if(s)state=JSON.parse(s);}catch(e){}}
+function save(){try{localStorage.setItem("streak-app",JSON.stringify(state));}catch(e){}}
+function ag(){return state.goals.find(g=>g.id===state.activeGoal)||null;}
+function col(){const g=ag();return g?COLORS[g.colorIdx]:COLORS[0];}
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function fd(y,m){return new Date(y,m,1).getDay();}
+function streak(g){let s=0,d=new Date();while(true){const k=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;if(g.checked[k]){s++;d.setDate(d.getDate()-1);}else break;if(s>365)break;}return s;}
+function mc(g){return Object.keys(g.checked).filter(k=>{const[y,m]=k.split("-").map(Number);return g.checked[k]&&y===vY&&m===vM;}).length;}
+function render(){rHdr();rGoals();rCal();}
+function rHdr(){const g=ag(),c=col();const box=document.getElementById("streak-box"),num=document.getElementById("streak-num"),dot=document.getElementById("logo-dot");if(g){box.style.display="block";num.style.color=c.a;num.innerHTML=`${streak(g)}<span style="font-size:11px;color:#555;margin-left:2px;font-weight:400">days</span>`;dot.style.color=c.a;}else{box.style.display="none";dot.style.color="#F59E0B";}}
+function rGoals(){const row=document.getElementById("goals-row");row.querySelectorAll(".ggrp").forEach(e=>e.remove());const addPill=document.getElementById("add-pill");state.goals.forEach(g=>{const c=COLORS[g.colorIdx],isA=g.id===state.activeGoal;const grp=document.createElement("div");grp.className="ggrp";const pill=document.createElement("div");pill.className="gpill"+(isA?" active":"");if(isA){pill.style.borderColor=c.a;pill.style.color=c.a;pill.style.background=c.bg;}pill.innerHTML=`<span class="gdot" style="background:${c.a}"></span>${g.name}`;pill.onclick=()=>{state.activeGoal=g.id;save();render();};const del=document.createElement("button");del.className="gdel";del.textContent="×";del.onclick=(e)=>{e.stopPropagation();state.goals=state.goals.filter(x=>x.id!==g.id);if(state.activeGoal===g.id)state.activeGoal=state.goals[0]?.id??null;save();render();};grp.appendChild(pill);grp.appendChild(del);row.insertBefore(grp,addPill);});}
+function rCal(){const g=ag();document.getElementById("cal").style.display=g?"block":"none";document.getElementById("empty").style.display=g?"none":"flex";if(!g)return;const c=col(),D=dim(vY,vM),count=mc(g),pct=Math.round(count/D*100);document.getElementById("month-name").textContent=MOS[vM];document.getElementById("month-name").style.color=c.a;document.getElementById("year-lbl").textContent=vY;const sm=document.getElementById("s-mo"),ss=document.getElementById("s-st"),sp=document.getElementById("s-pc");[sm,ss,sp].forEach(el=>el.style.color=c.a);sm.innerHTML=`${count}<span class="sunit">days</span>`;ss.innerHTML=`${streak(g)}<span class="sunit">days</span>`;sp.innerHTML=`${pct}<span class="sunit">%</span>`;const lbls=document.getElementById("dlbls");lbls.innerHTML=DAYS.map(d=>`<div class="dlbl">${d}</div>`).join("");const grid=document.getElementById("dgrid");grid.innerHTML="";for(let i=0;i<fd(vY,vM);i++){const b=document.createElement("div");grid.appendChild(b);}for(let d=1;d<=D;d++){const key=`${vY}-${vM}-${d}`;const chk=!!g.checked[key];const isT=d===today.getDate()&&vM===today.getMonth()&&vY===today.getFullYear();const isFut=new Date(vY,vM,d)>today;const cell=document.createElement("div");cell.className="dc"+(isFut?" fut":"")+(chk?" chk":"");if(chk){cell.style.background=c.bg;cell.style.borderColor=c.bd;cell.style.color=c.a;cell.textContent="✓";}else{cell.textContent=d;if(isT&&!isFut){cell.style.borderColor=c.a+"66";const dot=document.createElement("span");dot.className="tdot pulse";dot.style.background=c.a;cell.appendChild(dot);}}if(!isFut){cell.onclick=()=>{const gl=ag();if(!gl)return;gl.checked[key]=!gl.checked[key];save();render();};}grid.appendChild(cell);}document.getElementById("prog-txt").textContent=`${count} / ${D}`;document.getElementById("prog-fill").style.width=pct+"%";document.getElementById("prog-fill").style.background=c.a;}
+function rColorPicker(){const row=document.getElementById("color-row");row.innerHTML="";COLORS.forEach((c,i)=>{const d=document.createElement("div");d.className="cdot"+(selC===i?" sel":"");d.style.background=c.a;d.onclick=()=>{selC=i;rColorPicker();document.getElementById("btn-add").style.background=COLORS[i].a;};row.appendChild(d);});document.getElementById("btn-add").style.background=COLORS[selC].a;}
+document.getElementById("add-pill").onclick=()=>{document.getElementById("add-form").classList.add("open");rColorPicker();document.getElementById("goal-input").focus();};
+document.getElementById("btn-cancel").onclick=()=>{document.getElementById("add-form").classList.remove("open");document.getElementById("goal-input").value="";};
+document.getElementById("btn-add").onclick=addGoal;
+document.getElementById("goal-input").onkeydown=e=>{if(e.key==="Enter")addGoal();if(e.key==="Escape")document.getElementById("btn-cancel").click();};
+document.getElementById("prev").onclick=()=>{if(vM===0){vM=11;vY--;}else vM--;rCal();};
+document.getElementById("next").onclick=()=>{if(vM===11){vM=0;vY++;}else vM++;rCal();};
+function addGoal(){const name=document.getElementById("goal-input").value.trim();if(!name)return;const g={id:Date.now(),name,colorIdx:selC,checked:{}};state.goals.push(g);state.activeGoal=g.id;save();document.getElementById("goal-input").value="";document.getElementById("add-form").classList.remove("open");render();}
+load();render();
+</script>
+</body>
+</html>
